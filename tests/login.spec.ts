@@ -98,4 +98,12 @@ loginData.forEach((data) => {
     });
 
 });
+// applying gitmerge concept,verify that the password field masks the entered characyters
+test('Verify password field is masked', async ({ page }) => {
+    await page.goto('https://parabank.parasoft.com/parabank/index.htm');
+
+    const passwordField = page.locator('[name="password"]');
+
+    await expect(passwordField).toHaveAttribute('type', 'password');
+});
 
