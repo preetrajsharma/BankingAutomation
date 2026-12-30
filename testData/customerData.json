@@ -1,0 +1,26 @@
+[
+    {
+        "firstName": "Preet",
+        "lastName": "Sharma",
+        "address": "Test Street 1",
+        "city": "Jaipur",
+        "state": "Rajasthan",
+        "zipCode": "302001"
+    },
+    {
+        "firstName": "Rahul",
+        "lastName": "Verma",
+        "address": "Test Street 2",
+        "city": "Delhi",
+        "state": "Delhi",
+        "zipCode": "110001"
+    },
+    {
+        "firstName": "Amit",
+        "lastName": "Singh",
+        "address": "Test Street 3",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "zipCode": "400001"
+    }
+]
