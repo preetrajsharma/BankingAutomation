@@ -1,194 +1,154 @@
+
 # Retail Banking Automation Framework
 
-An automated web testing framework developed using Playwright
-and TypeScript to validate retail banking workflows on the
-ParaBank demo application.
+## Project Overview
 
-The framework focuses on reusable test components,
-maintainability, test coverage and automated execution.
+A personal QA automation project developed using Playwright with TypeScript to validate retail banking workflows on the ParaBank demo application.
+
+The framework focuses on reusability, maintainability, test coverage, cross-browser compatibility and automated test execution.
 
 ## Technology Stack
 
 - Playwright Test
 - TypeScript
-- Node.js
-- npm
-- Git and GitHub
+- Node.js and npm
 - Visual Studio Code
-
-## Test Coverage
-
-- Customer Registration
-- Login and Authentication
-- Account Overview
-- Open New Account
-- Fund Transfer
-- Logout
-- Form Validation
-- Error Message Validation
-
-## Testing Types
-
-- Functional Testing
-- Positive Testing
-- Negative Testing
-- Smoke Testing
-- Regression Testing
-- End-to-End Testing
-- Data-Driven Testing
-- Cross-Browser Testing
-- UI (User Interface) Testing
+- Git and GitHub
+- Jenkins
+- Jira
 
 ## Framework Features
 
 - Page Object Model (POM)
-- Reusable Utility Functions
-- Custom Fixtures
+- Data-Driven Testing
+- Built-in and Custom Fixtures
 - Test Hooks
-- Parameterized Test Execution
-- Test Tagging
-- Auto-Waiting and Assertions
-- Parallel Test Execution
-- Network Interception
-- API Response Mocking
+- Reusable Utility Functions
+- Dynamic Test Data Generation
 - Environment Variable Management
-- Screenshot Capture
-- Video Recording
-- Trace Viewer
+- Cross-Browser Testing
+- Parallel Test Execution
+- Smoke and Regression Test Tags
+- Network Interception
 - HTML Test Reporting
+- Screenshots, Videos and Trace Viewer
 
-## Project Structure
+## Banking Modules Covered
 
-| Directory / File | Description |
-|------------------|-------------|
-| fixtures/ | Custom test fixtures |
-| pages/ | Page Object classes and locators |
-| testData/ | Test data files |
-| tests/ | Automated test scripts |
-| utils/ | Reusable helper functions |
-| playwright.config.ts | Playwright configuration |
-| package.json | Project dependencies |
-| package-lock.json | Dependency version management |
-| .gitignore | Files excluded from Git |
-| README.md | Project documentation |
+- Customer Registration
+- Login and Authentication
+- Forgot Login Information
+- Accounts Overview
+- Opening New Bank Accounts
+- Fund Transfer
+- Account Balance Validation
+- Transaction History and Details Validation
+- Logout and Session Management
 
-## Prerequisites
+## Framework Structure
 
-- Node.js
-- npm
-- Git
+```text
+BankingAutomation/
+├── pages/
+├── tests/
+├── testData/
+├── utils/
+├── playwright-report/
+├── test-results/
+├── playwright.config.ts
+├── Jenkinsfile
+├── package.json
+├── .gitignore
+└── README.md
+```
+
+## Supported Browser Projects
+
+- Chromium
+- Firefox
+- WebKit
+- Microsoft Edge
 
 ## Installation
 
-### Clone the Repository
-
-```bash
-git clone https://github.com/preetrajsharma/BankingAutomation.git
-```
-
-### Navigate to the Project Directory
-
-```bash
-cd BankingAutomation
-```
-
-### Install Dependencies
+Install project dependencies:
 
 ```bash
 npm ci
 ```
 
-### Install Playwright Browsers
+Install Playwright browsers:
 
 ```bash
 npx playwright install
 ```
 
-## Environment Configuration
+Create a local `.env` file and configure the required test environment variables, including `TEST_PASSWORD`.
 
-Create a local .env file in the project root directory.
-
-```env
-TEST_PASSWORD=your_test_password
-```
-
-Use valid test credentials for authentication scenarios.
-
-Actual credentials should never be committed to the repository.
+Do not commit credentials or environment secrets to GitHub.
 
 ## Test Execution
 
-### Run All Tests
+Run the complete test suite:
 
 ```bash
 npx playwright test
 ```
 
-### Run Tests in Headed Mode
+Run tests on Chromium:
+
+```bash
+npx playwright test --project=chromium
+```
+
+Run tests in headed mode:
 
 ```bash
 npx playwright test --headed
 ```
 
-### Run a Specific Test File
-
-```bash
-npx playwright test tests/login.spec.ts
-```
-
-### Run Smoke Tests
-
-```bash
-npx playwright test --grep "@smoke"
-```
-
-### Run Tests in Debug Mode
-
-```bash
-npx playwright test --debug
-```
-
-### Run Tests with Three Parallel Workers
-
-```bash
-npx playwright test --workers=3
-```
-
-## Test Reporting
-
-Generate and view execution results using Playwright HTML
-reports.
+Generate and view the HTML report:
 
 ```bash
 npx playwright show-report
 ```
 
-Test execution artifacts include:
+## End-to-End Banking Validation
 
-- HTML Reports
-- Screenshots
-- Video Recordings
-- Execution Traces
+The framework validates customer registration, account creation, fund transfers, account balances, transaction records and transaction details using automated assertions.
 
-Artifact availability depends on the Playwright configuration.
+## CI/CD Integration
 
-## Framework Design Principles
+A Jenkinsfile is included to support automated test execution through Jenkins.
 
-- Code Reusability
-- Maintainability
-- Separation of Test Data and Test Logic
-- Centralized Locator Management
-- Modular Test Design
-- Consistent Test Assertions
+Git and GitHub are used for source code management and version control.
+
+## Defect Management
+
+Identified defects are documented in Jira with reproduction steps, expected results, actual results and supporting evidence.
+
+### Known Defect: RBQA-2
+
+Browser back navigation after successful logout may display previously accessed account information or an internal error.
+
+The issue was investigated using automated testing, cross-browser execution and manual verification.
+
+Status: Open - Pending resolution and retesting.
+
+The underlying root cause requires further investigation.
+
+## Project Objective
+
+To demonstrate practical QA automation capabilities, banking workflow validation, framework design, debugging, defect management and automated test execution.
 
 ## Author
 
 **Preet Raj Sharma**
 
-QA Automation Tester
+ISTQB Certified Tester 
 
-Playwright with TypeScript | Selenium WebDriver with Java
+MBA - Finance
 
-ISTQB® Certified Tester – Foundation Level (CTFL)
+## Disclaimer
 
-MBA – Finance
+This project was developed for learning, practical demonstration and professional portfolio purposes using a public banking demo application. It is not connected to a live banking system.
