@@ -449,7 +449,7 @@ const transferRow = page.getByRole('row')
             exact: true
         })
     });
-
+console.log(await transferRow.allTextContents());
 // Verify exactly one matching transaction
 
 await expect(transferRow).toHaveCount(1);

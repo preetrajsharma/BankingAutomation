@@ -7,6 +7,7 @@ export async function registerCustomer(page: Page) {
 
     // Generate dynamic username
     const username = 'preetqa' + Date.now();
+    console.log('Generated Username:', username);
 
     // Read password from environment
     const password = process.env.TEST_PASSWORD;
