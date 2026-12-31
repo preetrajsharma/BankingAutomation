@@ -1,5 +1,9 @@
 pipeline {
     agent any
+        environment {
+        TEST_PASSWORD = credentials('test-password')
+        BASE_URL = 'https://parabank.parasoft.com/parabank/'
+    }
 
     stages {
         stage('Install Dependencies') {
