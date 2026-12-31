@@ -143,11 +143,17 @@ To demonstrate practical QA automation capabilities, banking workflow validation
 
 ## Author
 
-**Preet Raj Sharma**
+### Preet Raj Sharma
 
-ISTQB Certified Tester 
+**ISTQB® Certified Tester (CTFL)**
 
-MBA - Finance
+MBA – Finance
+
+QA & Test Automation
+
+*Playwright · TypeScript · Selenium · Java*
+
+
 
 ## Disclaimer
 
