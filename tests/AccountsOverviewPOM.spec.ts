@@ -1,20 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { RegistrationPage } from '../pages/RegistrationPage';
+import { registerCustomer } from '../utils/registration';
 import { AccountsOverviewPage } from '../pages/AccountsOverviewPage';
 
 test('TC-01 Verify Accounts Overview after Registration',
 async ({ page }) => {
 
-    const registrationPage = new RegistrationPage(page);
+   const accountsPage = new AccountsOverviewPage(page);
 
-    const accountsPage = new AccountsOverviewPage(page);
-
-    const username = 'preet' + Date.now();
-    const password = 'Test@123';
-
-    await registrationPage.navigate();
-
-    await registrationPage.registerCustomer(username, password);
+await registerCustomer(page);
 
     await accountsPage.openAccountsOverview();
 

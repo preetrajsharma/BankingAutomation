@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { RegistrationPage } from '../pages/RegistrationPage';
+import { registerCustomer } from '../utils/registration';
 import { AccountsOverviewPage } from '../pages/AccountsOverviewPage';
 import { OpenNewAccountPage } from '../pages/OpenNewAccountPage';
 import { TransferFundsPage } from '../pages/TransferFundsPage';
@@ -7,17 +7,13 @@ import { TransferFundsPage } from '../pages/TransferFundsPage';
 test('TC-01 Verify Successful Fund Transfer',
 async ({ page }) => {
 
-    const registration = new RegistrationPage(page);
     const accounts = new AccountsOverviewPage(page);
     const newAccount = new OpenNewAccountPage(page);
     const transfer = new TransferFundsPage(page);
 
     // Step 1 - Customer Registration
-    const username = 'preet' + Date.now();
-
-    await registration.navigate();
-    await registration.registerCustomer(username, 'Test@123');
-
+  
+    await registerCustomer(page);
     // Step 2 - Get First Account Number
     await accounts.openAccountsOverview();
 

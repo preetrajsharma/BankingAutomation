@@ -51,6 +51,6 @@ await expect(
 ).toHaveText(/\$50,?000\.00/);
 
 // Pause to observe the result
-await page.pause();
+//await page.pause();
 
 });

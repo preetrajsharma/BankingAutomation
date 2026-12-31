@@ -9,7 +9,7 @@ for (const customer of customerData) {
     async ({ page }) => {
 
         await page.goto(
-            'https://parabank.parasoft.com/parabank/lookup.htm'
+            'lookup.htm'
         );
 
         // Fill customer details

@@ -1,106 +1,154 @@
+import { registerCustomer } from '../utils/registration';
+import { LoginPage } from '../pages/LoginPage';
 import test, { expect } from "@playwright/test";
 const password = process.env.TEST_PASSWORD;
 
 if (!password) {
     throw new Error('TEST_PASSWORD is missing in .env');
 }
-
-
 test('TC-001 Login with valid credentials', async ({ page }) => {
 
-    await page.goto('https://parabank.parasoft.com/parabank/index.htm');
-    await page.locator('[name="username"]').fill('preetqa18122601');
-    await page.locator('[name="password"]').fill(password);
-    await page.locator('[value="Log In"]').click();
+    // Step 1 - Register a new customer
+    const customer = await registerCustomer(page);
 
-    //assertion
-    await expect(page.getByRole('heading',{name:'Accounts Overview'})).toBeVisible();
-    //console logging
-    console.log('TC-001-Test passed');
-})
+    // Step 2 - Logout after registration
+    await page.getByRole('link', {
+        name: 'Log Out'
+    }).click();
 
-//tc02 data driven testing because of bug to verify all
-const loginData= [
-    {
-        id:'TC-002',
-        username:'preetqa18122601',
-        password:'Test@12',
-        expectedError:'The username and password could not be verified.'
-    },
-    {
-        id:'TC-003',
-        username:'preetqa1812260',
-        password:password,
-        expectedError:'The username and password could not be verified.'
-    },
-    {
-        id:'TC-004',
-        username:'preetqa1812601',
-        password:'Test@12',
-        expectedError:'The username and password could not be verified.'
-    },
-    {
-        id:'TC-005',
-        username:'preetqa18122601',
-        password:'',
-        expectedError:'Please enter a username and password.'
-    },
-    {
-        id:'TC-006',
-        username:'',
-        password:password,
-        expectedError:'Please enter a username and password.'
-    },
-    {
-        id:'TC-007',
-        username:'preetqa122601',
-        password:'',
-        expectedError:'Please enter a username and password.'
-    },
-    {
-        id:'TC-008',
-        username:'',
-        password:'Test@12',
-        expectedError:'Please enter a username and password.'
-    },
-    {
-        id:'TC-009',
-        username:'',
-        password:'',
-        expectedError:'Please enter a username and password.'
-    },
-    
+    // Step 3 - Login using newly created credentials
+    const loginPage = new LoginPage(page);
 
-];
-//now implementing dynamic assertion because through it every test case's expected result can be verified seperately
+    await loginPage.login(customer.username, customer.password);
+
+    // Step 4 - Verify successful login
+    await expect(page.getByRole('heading', {
+        name: 'Accounts Overview'
+    })).toBeVisible();
+
+    console.log('TC-001 Test Passed');
+});
+
+// Data-Driven Negative Login Testing
+
+const invalidError =
+    'The username and password could not be verified.';
+
+const requiredError =
+    'Please enter a username and password.';
+
+const loginData = [
+    {
+        id: 'TC-002',
+        user: 'valid',
+        pass: 'invalid',
+        expectedError: invalidError
+    },
+    {
+        id: 'TC-003',
+        user: 'invalid',
+        pass: 'valid',
+        expectedError: invalidError
+    },
+    {
+        id: 'TC-004',
+        user: 'invalid',
+        pass: 'invalid',
+        expectedError: invalidError
+    },
+    {
+        id: 'TC-005',
+        user: 'valid',
+        pass: 'blank',
+        expectedError: requiredError
+    },
+    {
+        id: 'TC-006',
+        user: 'blank',
+        pass: 'valid',
+        expectedError: requiredError
+    },
+    {
+        id: 'TC-007',
+        user: 'invalid',
+        pass: 'blank',
+        expectedError: requiredError
+    },
+    {
+        id: 'TC-008',
+        user: 'blank',
+        pass: 'invalid',
+        expectedError: requiredError
+    },
+    {
+        id: 'TC-009',
+        user: 'blank',
+        pass: 'blank',
+        expectedError: requiredError
+    }
+] as const;
+
 loginData.forEach((data) => {
 
     test(`${data.id} - Negative Login Test`, async ({ page }) => {
 
-        await page.goto('https://parabank.parasoft.com/parabank/index.htm');
+        const loginPage = new LoginPage(page);
 
-        await page.locator('[name="username"]').fill(data.username);
+        let username = '';
+        let testPassword = '';
 
-        await page.locator('[name="password"]').fill(data.password);
+        // Prepare username
+        if (data.user === 'valid') {
 
-        await page.locator('[value="Log In"]').click();
+            const customer = await registerCustomer(page);
 
-        // Assertion to view what is showing after submitting detils
-        await expect(page.getByText(data.expectedError)).toBeVisible();
-        //assertion to show the heading of a page to check whether the accsdashboard is open or not 
+            username = customer.username;
+
+            await page.getByRole('link', {
+                name: 'Log Out'
+            }).click();
+
+        } else {
+
+            await loginPage.navigate();
+
+            if (data.user === 'invalid') {
+                username = 'unknown' + Date.now();
+            }
+        }
+
+        // Prepare password
+        if (data.pass === 'valid') {
+            testPassword = password;
+        } else if (data.pass === 'invalid') {
+            testPassword = password === 'WrongInput123'
+                ? 'OtherWrongInput456'
+                : 'WrongInput123';
+        }
+
+        // Perform login
+        await loginPage.login(username, testPassword);
+
+        // Verify expected error
+        await expect(
+            page.getByText(data.expectedError)
+        ).toBeVisible();
+
+        // Verify dashboard is not accessible
         await expect(page.getByRole('heading', {
-    name: 'Accounts Overview'
-})).not.toBeVisible();
+            name: 'Accounts Overview'
+        })).not.toBeVisible();
 
-        // Console logging
         console.log(`${data.id} - TEST PASSED`);
 
     });
 
 });
+
+
 // applying gitmerge concept,verify that the password field masks the entered characyters
 test('Verify password field is masked', async ({ page }) => {
-    await page.goto('https://parabank.parasoft.com/parabank/index.htm');
+    await page.goto('index.htm');
 
     const passwordField = page.locator('[name="password"]');
 

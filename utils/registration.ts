@@ -1,46 +1,37 @@
 /// <reference types="node" />
+
 import { Page, expect } from '@playwright/test';
+import { RegistrationPage } from '../pages/RegistrationPage';
 
 export async function registerCustomer(page: Page) {
 
+    // Generate dynamic username
     const username = 'preetqa' + Date.now();
-   const password = process.env.TEST_PASSWORD;
 
-if (!password) {
-    throw new Error('TEST_PASSWORD is missing in .env');
-}
+    // Read password from environment
+    const password = process.env.TEST_PASSWORD;
 
-    await page.goto(
-        'https://parabank.parasoft.com/parabank/register.htm'
+    if (!password) {
+        throw new Error('TEST_PASSWORD is missing in .env');
+    }
+
+    // Create Registration Page object
+    const registrationPage = new RegistrationPage(page);
+
+    // Navigate to registration page
+    await registrationPage.navigate();
+
+    // Register customer using POM
+    await registrationPage.registerCustomer(
+        username,
+        password
     );
 
-    await page.locator('[id="customer.firstName"]').fill('Preet');
-    await page.locator('[id="customer.lastName"]').fill('Sharma');
+    // Verify successful registration
+    await expect(
+        page.getByText('Your account was created successfully.')
+    ).toBeVisible();
 
-    await page.locator('[id="customer.address.street"]')
-        .fill('Malviya Nagar');
-
-    await page.locator('[id="customer.address.city"]').fill('Jaipur');
-
-    await page.locator('[id="customer.address.state"]').fill('Rajasthan');
-
-    await page.locator('[id="customer.address.zipCode"]').fill('302001');
-
-    await page.locator('[id="customer.phoneNumber"]').fill('2025550145');
-
-    await page.locator('[id="customer.ssn"]').fill('000123456');
-
-    await page.locator('[id="customer.username"]').fill(username);
-
-    await page.locator('[id="customer.password"]').fill(password);
-
-    await page.locator('[id="repeatedPassword"]').fill(password);
-
-    await page.locator('[value="Register"]').click();
-
-    await expect(page.getByText(
-        'Your account was created successfully.'
-    )).toBeVisible();
-
+    // Return generated credentials
     return { username, password };
 }

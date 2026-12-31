@@ -4,7 +4,7 @@ test('TC-01 Verify Forgot Login Navigation',
 async ({ page }) => {
 
     await page.goto(
-        'https://parabank.parasoft.com/parabank/index.htm'
+        'index.htm'
     );
 
     await page.getByRole('link', {
@@ -33,7 +33,7 @@ test('TC-02 Verify All Mandatory Fields Blank',
 async ({ page }) => {
 
     await page.goto(
-        'https://parabank.parasoft.com/parabank/lookup.htm'
+        'lookup.htm'
     );
 
     // Submit empty form
@@ -76,7 +76,7 @@ test('TC-03 Verify Customer Lookup Without SSN',
 async ({ page }) => {
 
     await page.goto(
-        'https://parabank.parasoft.com/parabank/lookup.htm'
+        'lookup.htm'
     );
 
     // Locate Customer Lookup Form

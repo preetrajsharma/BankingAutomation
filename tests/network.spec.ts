@@ -1,32 +1,60 @@
-//network interception
 import { test, expect } from '@playwright/test';
-//NETWORK INTERCEPTION
+
+// Test 1 - Monitor Network Requests
 test('Monitor Network Requests', async ({ page }) => {
 
+    const requests: string[] = [];
+
     page.on('request', request => {
-        console.log(request.method(), request.url());
+        requests.push(request.method() + ' ' + request.url());
     });
 
-    await page.goto('https://parabank.parasoft.com/parabank/index.htm');
+    const response = await page.goto('index.htm');
+
+    // Verify successful response
+    expect(response?.ok()).toBe(true);
+
+    // Verify GET request
+    expect(requests.some(request =>
+        /^GET .*\/index\.htm$/.test(request)
+    )).toBe(true);
 
     await expect(page).toHaveTitle(/ParaBank/);
 
 });
 
+// Test 2 - Block Images
 test('Block Images', async ({ page }) => {
+
+    const blocked = new Set<string>();
+    const failed = new Set<string>();
+
+    page.on('requestfailed', request => {
+        if (request.resourceType() === 'image') {
+            failed.add(request.url());
+        }
+    });
 
     await page.route('**/*', route => {
 
-        if (route.request().resourceType() === 'image') {
+        const request = route.request();
+
+        if (request.resourceType() === 'image') {
+            blocked.add(request.url());
             return route.abort();
         }
 
         return route.continue();
     });
 
-    await page.goto('https://parabank.parasoft.com/parabank/index.htm');
+    await page.goto('index.htm');
 
     await expect(page).toHaveTitle(/ParaBank/);
+
+    // Verify that an intercepted image actually failed
+    await expect.poll(() =>
+        [...blocked].some(url => failed.has(url))
+    ).toBe(true);
 
 });
 

@@ -1,12 +1,13 @@
 import test, { expect } from "@playwright/test";
 const password = process.env.TEST_PASSWORD;
-
+import { registerCustomer } from '../utils/registration';
+import { RegistrationPage } from '../pages/RegistrationPage';
 if (!password) {
     throw new Error('TEST_PASSWORD is missing in .env');
 }
 //registration with valid details tc01
 test('TC-001 Customer registration with valid details',async({page})=>{
-    await page.goto('https://parabank.parasoft.com/parabank/register.htm');
+    await page.goto('register.htm');
     //creation of dynamic uername
     const username = 'preetqa'+Date.now();
     //we are creating new dynamicusername for test case 15 because we dont remember old username and we have to check if duplicate username is showing error
@@ -44,7 +45,7 @@ test('TC-001 Customer registration with valid details',async({page})=>{
 
 //registration without phone number tc02
 test('TC-002 Customer registration without phonenumber',async({page})=>{
-    await page.goto('https://parabank.parasoft.com/parabank/register.htm');
+    await page.goto('register.htm');
     //creation of dynamic uername
     const username = 'preetqa'+Date.now();
 
@@ -78,7 +79,7 @@ test('TC-002 Customer registration without phonenumber',async({page})=>{
 
 //tc03 registration with all blank fields
 test('TC-003 Registration with blank fields',async({page})=>{
-    await page.goto('https://parabank.parasoft.com/parabank/register.htm');
+    await page.goto('register.htm');
 
     await page.locator('[value="Register"]').click();
     //make array of expected messages
@@ -116,7 +117,7 @@ const testData = [
 ]   
 for(const data of testData) {
     test(`${data.id}-${data.field}blank`, async ({page}) => {
-        await page.goto('https://parabank.parasoft.com/parabank/register.htm');
+        await page.goto('register.htm');
         //tc-4
         if(data.field !=='firstName'){
             await page.locator('[id="customer.firstName"]').fill('Preet');
@@ -174,45 +175,41 @@ for(const data of testData) {
     });
 }
 
-//TC-014 resistration with duplicate username
-test('TC-014 Customer registration with duplicate username',async({page})=>{
-    await page.goto('https://parabank.parasoft.com/parabank/register.htm');
-    //here we are giving duplicate username we want the rejection and want error message to pass the test
-    const username = 'preetqa1797691783545';
+// TC-014 Duplicate Username Validation
 
-     //firstname
-    await page.locator('[id="customer.firstName"]').fill('preet');
-//lastName
-    await page.locator('[id="customer.lastName"]').fill('rajsharma');
-//address
-    await page.locator('[id="customer.address.street"]').fill('malviynagar');
-//city
-    await page.locator('[id="customer.address.city"]').fill('Jaipur');
-//state
-    await page.locator('[id="customer.address.state"]').fill('Rajasthan');
-//zip code
-    await page.locator('[id="customer.address.zipCode"]').fill('302001');    
-//Customer number     
-    await page.locator('[id="customer.phoneNumber"]').fill('2025550145');     
-//SSN
-    await page.locator('[id="customer.ssn"]').fill('000123456');
-//username         
-    await page.locator('[id="customer.username"]').fill(username);   
-//password      
-    await page.locator('[id="customer.password"]').fill(password);
-//confirm password         
-    await page.locator('[id="repeatedPassword"]').fill(password);
-//register
-    await page.locator('[value="Register"]').click();
+test('TC-014 Customer registration with duplicate username',
+async ({ page }) => {
 
-    //duplicate username assertion
-    await expect(page.getByText('This username already exists.')).toBeVisible();
-    // to print this
-    console.log("TC14-Test Passed");
+    // Step 1 - Register a new customer
+    const customer = await registerCustomer(page);
+
+    // Step 2 - Logout
+    await page.getByRole('link', {
+        name: 'Log Out'
+    }).click();
+
+    // Step 3 - Open registration page again
+    const registrationPage = new RegistrationPage(page);
+
+    await registrationPage.navigate();
+
+    // Step 4 - Register with same credentials
+    await registrationPage.registerCustomer(
+        customer.username,
+        customer.password
+    );
+
+    // Step 5 - Verify duplicate username error
+    await expect(
+        page.getByText('This username already exists.')
+    ).toBeVisible();
+
+    console.log('TC-014 Test Passed');
+
 });
 
 test('TC-015 Customer registration with password mismatch',async({page})=>{
-    await page.goto('https://parabank.parasoft.com/parabank/register.htm');
+    await page.goto('register.htm');
     //creation of dynamic uername
     const username = 'preetqa'+Date.now();
     //using dynamic username to avoid duplicate username error

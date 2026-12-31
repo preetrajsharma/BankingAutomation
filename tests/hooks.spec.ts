@@ -9,7 +9,7 @@ test.beforeAll(async () => {
 test.beforeEach(async ({ page }) => {
 
     await page.goto(
-        'https://parabank.parasoft.com/parabank/index.htm'
+        'index.htm'
     );
 
     console.log('Before Each Executed');
